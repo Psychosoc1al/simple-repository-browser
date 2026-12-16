@@ -121,6 +121,90 @@ a.card:focus-visible {
   background: var(--bs-warning);
 }
 
+/* Pip Command & Status Badges */
+.pip-command {
+  display: inline-flex;
+  max-width: 100%;
+  font-family: var(--bs-font-monospace);
+  font-weight: 600;
+  font-size: 0.95rem;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px dotted rgba(255, 255, 255, 0.45);
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
+}
+
+.pip-command__text {
+  padding: 0.5rem 0.85rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.pip-command__copy {
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.1);
+  border: 0;
+  border-left: 1px dotted rgba(255, 255, 255, 0.4);
+  color: inherit;
+  cursor: pointer;
+}
+
+.pip-command__copy:hover {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.pip-command__copy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--bs-border-radius);
+}
+
+a.status-badge:hover {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+
+/* Sidebar & Vertical Tabs */
+.page-navigation {
+  --bs-nav-link-color: var(--base-color);
+  --bs-nav-link-hover-color: var(--srb-base-dark);
+  --bs-nav-link-font-weight: 600;
+  --bs-nav-pills-link-active-bg: var(--base-color);
+}
+
+.page-navigation .nav-link {
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
+}
+
+.page-navigation .nav-link:not(.active):hover {
+  background-color: var(--srb-base-tint);
+  border-left-color: var(--srb-base-border);
+}
+
+.page-navigation .nav-link.active {
+  border-left-color: var(--srb-base-darker);
+}
+
+.sidebar-classifiers ul {
+  list-style: none;
+  padding-left: 0.7rem;
+  margin-bottom: 0.55rem;
+  border-left: 2px solid var(--bs-border-color-translucent);
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+
 /* Pagination */
 .pagination {
   --bs-pagination-color: var(--base-color);

@@ -4,53 +4,58 @@
 {{ project.name }} · {{ super() }}
 {% endblock title %}
 
-
 {% block extra_head %}
 {{ super() }}
 <script src="{{ static_file_url('/vendored/jquery.min.js') }}" defer></script>
 <script src="{{ static_file_url('/vendored/popper.min.js') }}" defer></script>
-<script src="{{ static_file_url('/vendored/bootstrap.bundle.min.js') }}" defer></script>
 {% endblock extra_head %}
 
 {% macro page_banner() %}
-<div class="row pt-4 pb-5">
-  <div class="col-md-6">
-    <h1> {{ project.name }} {{ this_release.version }}</h1>
-    <br>
-    {% if 'latest-release' in this_release.labels %}
-    <span class="pip-command" id="pip-command">pip install {{ project.name }}
-      <a href="#" onClick="javascript: navigator.clipboard.writeText('python -m pip install {{ project.name }}=={{ this_release.version }}'); return false;"><i class="fa fad fa-clone fa-fw"></i></a>
-    </span>
-    {% else %}
-    <span class="pip-command" id="pip-command">pip install {{ project.name }}=={{ this_release.version }}
-      <a href="#" onClick="javascript: navigator.clipboard.writeText('python -m pip install {{ project.name }}=={{ this_release.version }}'); return false;"><i class="fa fad fa-clone fa-fw"></i></a>
-    </span>
+<div class="row align-items-center g-3">
+  <div class="col-md-7">
+    <h1 class="h2 fw-semibold mb-2 text-break">
+      {{ project.name }} <span class="fw-normal opacity-75">{{ this_release.version }}</span>
+    </h1>
+    {% if file_metadata.summary %}
+    <p class="mb-3" data-source="summary">{{ file_metadata.summary }}</p>
     {% endif %}
+    {% set pip_display = 'pip install ' ~ project.name ~ ('' if 'latest-release' in this_release.labels else '==' ~ this_release.version) %}
+    {% set pip_copy = 'python -m pip install ' ~ project.name ~ '==' ~ this_release.version %}
+    <div class="pip-command" id="pip-command">
+      <span class="pip-command__text">{{ pip_display }}</span>
+      <button type="button" class="pip-command__copy" title="Copy to clipboard" aria-label="Copy pip install command"
+              data-copy-text="{{ pip_copy }}">
+        <span data-copy-icon="default"><i class="far fa-copy fa-fw"></i></span>
+        <span class="d-none" data-copy-icon="copied"><i class="fas fa-check fa-fw"></i></span>
+      </button>
+    </div>
   </div>
 
-  <div class="offset-md-2 col-md-4 text-end">
-    <br>
-    {% if 'yanked' in this_release.labels %}
-        {# Note: We don't include partial yank in this condition intentionally. #}
-    <a class="status-badge status-badge--bad" href="{{ url_for('project_version', project_name=project.name, version=latest_release.version) }}">
-      <i class="fa fa-exclamation-triangle fa-fw"></i>&nbsp
-        <span>This release has been yanked</span>
-    </a>
+  <div class="col-md-5 d-flex flex-column align-items-start align-items-md-end gap-2">
+    {% if 'quarantined' in this_release.labels %}
+      {% set badge_class, badge_label = 'text-bg-dark', 'This release has been quarantined' %}
+    {% elif 'yanked' in this_release.labels %}
+      {# Note: We don't include partial yank in this condition intentionally. #}
+      {% set badge_class, badge_label = 'text-bg-danger', 'This release has been yanked' %}
     {% elif 'latest-release' in this_release.labels %}
-    <a class="status-badge status-badge--good" href="">
-      <i class="fa fa-check fa-fw"></i>&nbsp
-        <span>Latest version</span>
-    </a>
+      {% set badge_class, badge_label = 'text-bg-success', 'Latest version' %}
     {% else %}
-    <a class="status-badge status-badge--bad" href="{{ url_for('project_version', project_name=project.name, version=latest_release.version) }}">
-      <i class="fa fa-exclamation-triangle fa-fw"></i>&nbsp
-        <span>Newer version available ({{ latest_release.version }})</span>
+      {% set badge_class, badge_label = 'text-bg-danger', 'Newer version available (' ~ latest_release.version ~ ')' %}
+    {% endif %}
+    {% if badge_class == 'text-bg-success' %}
+    <span class="status-badge {{ badge_class }}">
+      <i class="fas fa-check fa-fw"></i>
+      <span>{{ badge_label }}</span>
+    </span>
+    {% else %}
+    <a class="status-badge {{ badge_class }}" href="{{ url_for('project_version', project_name=project.name, version=latest_release.version) }}">
+      <i class="fas fa-exclamation-triangle fa-fw"></i>
+      <span>{{ badge_label }}</span>
     </a>
     {% endif %}
     {% set release_date = file_info.upload_time or this_release.release_date %}
     {% if release_date %}
-    <br><br>
-    <span data-source="release_date">
+    <span class="small opacity-75" data-source="release_date">
         Released:
         <!-- TODO: Show locale date -->
         {{ release_date.strftime('%b %d, %Y') }}
@@ -60,119 +65,123 @@
 </div>
 {% endmacro %}
 
-
 {% block page_content %}
-        <section class="jumbotron jumbo-banner" id="page-banner">
+        {% if 'quarantined' in this_release.labels %}
+          {% set banner_modifier = 'banner--quarantined' %}
+        {% elif 'yanked' in this_release.labels %}
+          {% set banner_modifier = 'banner--yanked' %}
+        {% else %}
+          {% set banner_modifier = '' %}
+        {% endif %}
+
+        <section class="jumbo-banner {{ banner_modifier }}" id="page-banner">
             <div class="container">
             {{ page_banner() }}
             </div>
         </section>
 
-        <section class="jumbotron jumbo-separator" id="banner-split">
-            <div class="container">
-              <div data-source="summary">
-                  {{ file_metadata.summary or 'No summary available' }}
-              </div>
-            </div>
-        </section>
-
-    <div class="container" id="page-content">
-      <div class="row">
-        <div class="col-md-3">
-          <div class="d-grid gap-2 d-md-block page-navigation">
-            <strong>Navigation</strong>
-            <button class="btn btn-link col-md-12 rounded-0 description text-start" type="button" data-purpose="page-select">
-              <i class="fa fa-align-left fa-fw"></i>
-              Description
-            </button>
-            <button class="btn btn-link col-md-12 rounded-0 releases text-start" type="button" data-purpose="page-select">
-              <i class="fa fa-history fa-fw"></i>
-                Releases
-            </button>
-            <button class="btn btn-link col-md-12 rounded-0 files text-start" type="button" data-purpose="page-select">
-              <i class="fa fa-download fa-fw"></i>
-              Files
-            </button>
-            <button class="btn btn-link col-md-12 rounded-0 dependencies text-start" type="button" data-purpose="page-select">
-              <i class="fa fa-sitemap fa-fw"></i>
-              Dependencies
-            </button>
-          </div>
-          <hr/>
-          <div id="project_urls">
-            <strong>Project Links</strong>
-              {% set icon_lookup={
-                "Blog": "fa-blog",
-                "Community": "fa-users",
-                'Documentation': 'fa-book',
-                'Download': 'fa-download',
-                'Donate': 'fa-donate',
-                'Forum': 'fa-comments',
-                "Source": "fa-code-branch",
-                "Github": "fa-code-branch",
-                "Repository": "fa-code-branch",
-                "Releases": "fa-tags",
-                "Source Code": "fa-code-branch",
-                "Code": "fa-code-branch",
-                "Tracker": "fa-bug",
-                "Issues": "fa-bug",
-                "Bug Tracker": "fa-bug",
-                "Discussions": "fa-comments",
-                "Changelog": "fa-scroll",
-                "Release Notes": "fa-scroll",
-                "Homepage": "fa-home",
-              } %}
-              {% for name, url in file_metadata.project_urls.items() %}
-              {% set fa_icon=icon_lookup.get(name, 'fa-link') %}
-                <button class="btn btn-link col-md-12 rounded-0 text-start">
-                     <a href="{{ url }}">
-                         <i class="fa fa-align-left fa-fw {{ fa_icon }}"></i>
-                         {{ name }}
-                     </a>
-                </button>
+    <div class="container mt-4 pb-5" id="page-content">
+      <div class="row g-4">
+        {# Keep sidebar first in DOM so navigation tabs stay on top on mobile, while rendering on the right on desktop. #}
+        <aside class="col-md-3 order-1 order-md-2">
+          <div class="pb-2 mb-3 border-bottom">
+            <h2 class="h5 mb-2">Navigation</h2>
+            <div class="nav nav-pills flex-column page-navigation" role="tablist">
+              {% for tab, icon, label in [
+                ('description', 'fa-align-left', 'Description'),
+                ('releases', 'fa-history', 'Releases'),
+                ('files', 'fa-download', 'Files'),
+                ('dependencies', 'fa-sitemap', 'Dependencies'),
+              ] %}
+              <button class="nav-link d-flex align-items-center gap-2 text-start {{ tab }}" id="{{ tab }}-tab" type="button" data-purpose="page-select" role="tab" aria-controls="{{ tab }}-page">
+                <i class="fas {{ icon }} fa-fw"></i> {{ label }}
+              </button>
               {% endfor %}
+            </div>
           </div>
-          <hr/>
-          <div>
-              <strong>Meta</strong>
-              {% if file_metadata.author %}
-              <div data-source="author"><strong>Author: </strong> {{ file_metadata.author }}</div>
-              {% endif %}
-              {% if file_metadata.maintainer %}
-              <div data-source="maintainer"><strong>Maintainer: </strong> {{ file_metadata.maintainer }}</div>
-              {% endif %}
-              {% if file_metadata.requires_python %}
-              <div data-source="requires_python"><strong>Requires Python: </strong> {{ file_metadata.requires_python }}</div>
-              {% endif %}
-          </div>
-          {% if '_source_repository' in project.private_metadata %}
-          <hr/>
-          <div>
-            <strong>Source: </strong>
-            {{ project.private_metadata['_source_repository'] }}
-          </div>
-          {% endif %}
-          {% block sidebar_additional_content
- %}
 
-          {% endblock sidebar_additional_content
-%}
-          <hr/>
-          <div id="classifiers">
-              <strong>Classifiers</strong>
-              <br>
-
-              {% for classifier_header, classifiers in classifiers_by_top_level.items() %}
-              <br><h6>{{ classifier_header }}</h6>
-              <ul>
-              {% for classifier in classifiers %}
-               <li>{{ classifier.split('::', 1)[1] }}</li>
+          {% if file_metadata.project_urls %}
+          <div class="pb-2 mb-3 border-bottom" id="project_urls">
+            <h2 class="h5 mb-2">Project links</h2>
+              {% set icon_lookup={
+                "blog": "fa-blog",
+                "community": "fa-users",
+                "documentation": "fa-book",
+                "download": "fa-download",
+                "donate": "fa-donate",
+                "forum": "fa-comments",
+                "source": "fa-code-branch",
+                "github": "fa-code-branch",
+                "repository": "fa-code-branch",
+                "releases": "fa-tags",
+                "source code": "fa-code-branch",
+                "code": "fa-code-branch",
+                "tracker": "fa-bug",
+                "issues": "fa-bug",
+                "bug tracker": "fa-bug",
+                "discussions": "fa-comments",
+                "changelog": "fa-scroll",
+                "release notes": "fa-scroll",
+                "homepage": "fa-home",
+              } %}
+              <ul class="list-unstyled mb-0">
+              {% for name, url in file_metadata.project_urls.items() %}
+                {% set fa_icon = icon_lookup.get(name.strip().lower(), 'fa-link') %}
+                <li>
+                  <a class="d-flex align-items-center gap-2 py-1 text-break" href="{{ url }}">
+                    <i class="fas {{ fa_icon }} fa-fw flex-shrink-0"></i>
+                    <span>{{ name }}</span>
+                  </a>
+                </li>
               {% endfor %}
               </ul>
+          </div>
+          {% endif %}
+
+          {% if file_metadata.author or file_metadata.maintainer or file_metadata.requires_python %}
+          <div class="pb-2 mb-3 border-bottom d-flex flex-column gap-1">
+              <h2 class="h5 mb-1">Meta</h2>
+              {% if file_metadata.author %}
+              <div data-source="author"><strong>Author:</strong> {{ file_metadata.author }}</div>
+              {% endif %}
+              {% if file_metadata.maintainer %}
+              <div data-source="maintainer"><strong>Maintainer:</strong> {{ file_metadata.maintainer }}</div>
+              {% endif %}
+              {% if file_metadata.requires_python %}
+              <div data-source="requires_python">
+                <strong>Requires Python:</strong>
+                <code class="code-chip">{{ file_metadata.requires_python }}</code>
+              </div>
+              {% endif %}
+          </div>
+          {% endif %}
+
+          {% if '_source_repository' in project.private_metadata %}
+          <div class="pb-2 mb-3 border-bottom">
+            <h2 class="h5 mb-2">Source</h2>
+            <div>{{ project.private_metadata['_source_repository'] }}</div>
+          </div>
+          {% endif %}
+
+          {% block sidebar_additional_content %}
+          {% endblock sidebar_additional_content %}
+
+          {% if classifiers_by_top_level %}
+          <div class="sidebar-classifiers" id="classifiers">
+              <h2 class="h5 mb-2">Classifiers</h2>
+              {% for classifier_header, classifiers in classifiers_by_top_level.items() %}
+                <div class="fw-semibold mb-1">{{ classifier_header }}</div>
+                <ul>
+                {% for classifier in classifiers %}
+                  <li>{{ classifier.split('::', 1)[1] }}</li>
+                {% endfor %}
+                </ul>
               {% endfor %}
           </div>
-        </div>
-        <div class="col-md-9">
+          {% endif %}
+        </aside>
+
+        <div class="col-md-9 order-2 order-md-1">
           <div class="row">
             <div id="description-page" data-purpose="page-switch" data-source="description">
               {{ file_metadata.description|safe or 'Description not available' }}
@@ -387,65 +396,89 @@
     </div>
 {% endblock page_content %}
 
-
 {% block extra_footer %}
 
 <script>
+window.addEventListener('DOMContentLoaded', () => {
+  const copyText = (text) => {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text);
 
-function show_page(page_class){
-  $('button[data-purpose="page-select"]').addClass('btn-link').removeClass('btn-primary')
-  $('button[data-purpose="page-select"].' + page_class).addClass('btn-primary').removeClass('btn-link')
+    // A workaround for local networks without HTTPS
+    const textArea = Object.assign(document.createElement('textarea'), { value: text });
+    textArea.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(textArea);
+    textArea.select();
+    const ok = document.execCommand('copy');
+    textArea.remove();
 
-  $('div[data-purpose="page-switch"]').addClass('d-none');
-  $('#' + page_class + '-page').removeClass('d-none').removeClass('d-none').removeClass('d-none');
-}
+    return ok ? Promise.resolve() : Promise.reject();
+  };
 
-window.addEventListener('DOMContentLoaded', function() {
-    $('button.releases').click(
-      function() {
-        show_page('releases');
-        history.replaceState( {} , 'Releases', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/releases' );
-      }
-    )
+  document.querySelectorAll('.pip-command__copy').forEach((btn) => {
+    const defaultTitle = btn.getAttribute('title') || 'Copy to clipboard';
+    const defaultLabel = btn.getAttribute('aria-label') || defaultTitle;
+    const defaultIcon = btn.querySelector('[data-copy-icon="default"]');
+    const copiedIcon = btn.querySelector('[data-copy-icon="copied"]');
+    let resetTimer = null;
 
-    $('button.description').click(
-      function() {
-        show_page('description');
-        history.replaceState( {} , 'Description', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/description' );
-      }
-    )
+    btn.addEventListener('click', () => {
+      const text = btn.dataset.copyText;
+      if (!text) return;
 
-    $('button.files').click(
-      function() {
-        show_page('files');
-        history.replaceState( {} , 'Files', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/files' );
-      }
-    )
+      copyText(text).then(() => {
+        clearTimeout(resetTimer);
 
-    $('button.dependencies').click(
-      function() {
-        show_page('dependencies');
-        history.replaceState( {} , 'Releases', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/dependencies' );
-      }
-    )
+        btn.setAttribute('title', 'Copied!');
+        btn.setAttribute('aria-label', 'Copied!');
+        defaultIcon?.classList.add('d-none');
+        copiedIcon?.classList.remove('d-none');
 
-      var url_parts = window.location.href.split('/')
-      last_part = url_parts[url_parts.length - 1]
-      if (last_part === 'files') {
-        show_page('files');
-      } else if (last_part === 'releases') {
-        show_page('releases');
-      } else if (last_part === 'dependencies') {
-        show_page('dependencies');
-      } else {
-        show_page('description');
-      }
+        resetTimer = setTimeout(() => {
+          btn.setAttribute('title', defaultTitle);
+          btn.setAttribute('aria-label', defaultLabel);
+          defaultIcon?.classList.remove('d-none');
+          copiedIcon?.classList.add('d-none');
+        }, 1000);
 
-    // Enable bootstrap v5 tooltips.
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-      return new bootstrap.Tooltip(tooltipTriggerEl);
+      }).catch(() => {});
     });
+  });
+
+  const showPage = (pageClass) => {
+    $('button[data-purpose="page-select"]').removeClass('active').attr('aria-selected', 'false');
+    $('button[data-purpose="page-select"].' + pageClass).addClass('active').attr('aria-selected', 'true');
+    $('div[data-purpose="page-switch"]').addClass('d-none');
+    $('#' + pageClass + '-page').removeClass('d-none');
+  };
+
+  $('button.releases').click(() => {
+    showPage('releases');
+    history.replaceState({}, 'Releases', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/releases');
+  });
+  $('button.description').click(() => {
+    showPage('description');
+    history.replaceState({}, 'Description', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/description');
+  });
+  $('button.files').click(() => {
+    showPage('files');
+    history.replaceState({}, 'Files', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/files');
+  });
+  $('button.dependencies').click(() => {
+    showPage('dependencies');
+    history.replaceState({}, 'Dependencies', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/dependencies');
+  });
+
+  const lastPart = window.location.pathname.split('/').pop();
+  if (lastPart === 'files' || lastPart === 'releases' || lastPart === 'dependencies') {
+    showPage(lastPart);
+  } else {
+    showPage('description');
+  }
+
+  // Enable Bootstrap v5 tooltips.
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+    new bootstrap.Tooltip(el);
+  });
 });
 </script>
     {{ super() }}
