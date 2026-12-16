@@ -311,7 +311,7 @@
                             href="{{ url_for('project', project_name=requirement.name) }}"
                             {% if extra %}data-extra="{{ extra[0] }}"{% endif %}>
                            <div class="d-flex align-items-center flex-wrap gap-2 overflow-hidden">
-                             <img src="{{ static_file_url('/images/python-logo-only.svg') }}" alt="" width="24" height="24" class="flex-shrink-0">
+                             <img src="{{ static_file_url('/images/package-icon.svg') }}" alt="" width="24" height="24" class="flex-shrink-0">
                              <span class="fw-semibold text-base-color">
                                {{ requirement.name }}{% if requirement.extras %}[{{ ','.join(requirement.extras) }}]{% endif %}
                              </span>

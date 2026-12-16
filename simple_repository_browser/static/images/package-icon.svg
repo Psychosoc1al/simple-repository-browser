@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 24 88 88">
+  <path d="M60 28.5L80 40L60 51.5L40 40Z" fill="#4B8BBE"/>
+  <path d="M40 40L60 51.5V74.5L40 63Z" fill="#1F4E75"/>
+  <path d="M80 40L60 51.5V74.5L80 63Z" fill="#2C6595"/>
+  <path d="M40 63L60 74.5L40 86L20 74.5Z" fill="#F0F5FB"/>
+  <path d="M20 74.5L40 86V109L20 97.5Z" fill="#C7D9EE"/>
+  <path d="M60 74.5L40 86V109L60 97.5Z" fill="#DCE8F6"/>
+  <path d="M80 63L100 74.5L80 86L60 74.5Z" fill="#FFE873"/>
+  <path d="M60 74.5L80 86V109L60 97.5Z" fill="#E8B31E"/>
+  <path d="M100 74.5L80 86V109L100 97.5Z" fill="#FFD43B"/>
+</svg>

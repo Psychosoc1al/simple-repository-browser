@@ -2,7 +2,7 @@
 
 {% macro package_card(content) -%}
 <a class="card shadow-sm flex-row align-items-center gap-3 p-3 mb-3" href="{{ url_for('project', project_name=content.canonical_name) }}">
-  <img src="{{ static_file_url('/images/python-logo-only.svg') }}" alt="" width="38" height="38" class="flex-shrink-0">
+  <img src="{{ static_file_url('/images/package-icon.svg') }}" alt="" width="40" height="40" class="flex-shrink-0">
   <div class="flex-grow-1 overflow-hidden">
     <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
       <div class="d-flex flex-wrap align-items-baseline gap-2">
