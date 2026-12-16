@@ -8,7 +8,6 @@ import typing
 
 import fastapi
 from fastapi.responses import StreamingResponse
-from markupsafe import Markup
 from packaging.version import InvalidVersion as InvalidVersionError
 from packaging.version import Version
 
@@ -176,23 +175,15 @@ class Controller:
         if not t.done():
 
             async def iter_file():
-                # TODO: use a different view for this.
-                yield self.view.error_page(
-                    context=model.ErrorModel(
-                        detail=Markup(
-                            "<div>Project metadata is being fetched. This page will reload when ready.</div>"
-                        ),
-                    ),
-                    request=request,
-                )
-                for attempt in range(100):
+                yield self.view.loading_page(request=request)
+                for _ in range(100):
                     await asyncio.wait([t], timeout=1)
                     if not t.done():
-                        yield f"<div style='visibility: hidden; max-height: 0px;' class='update-message'>Still working {attempt}</div>"
+                        yield "<!-- keep-alive -->\n"
                     else:
                         break
                 # We are done (or were in an infinite loop). Signal that we are finished, then exit.
-                yield "Done!<script>location.reload();</script><br>\n"
+                yield "<script>location.reload();</script>\n"
 
             return StreamingResponse(iter_file(), media_type="text/html")
 

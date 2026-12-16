@@ -106,6 +106,10 @@ class View:
     def error_page(self, context: model.ErrorModel, request: fastapi.Request) -> str:
         return self.render_template(context, request, "error.html")
 
+    def loading_page(self, request: fastapi.Request) -> str:
+        """Render the loading page while project metadata is being fetched."""
+        return self.render_template({}, request, "loading.html")
+
 
 def render_markers(requirement: Requirement, *, format_strings: dict[str, str]) -> str:
     req_marker = requirement.marker
