@@ -4,12 +4,6 @@
 {{ project.name }} · {{ super() }}
 {% endblock title %}
 
-{% block extra_head %}
-{{ super() }}
-<script src="{{ static_file_url('/vendored/jquery.min.js') }}" defer></script>
-<script src="{{ static_file_url('/vendored/popper.min.js') }}" defer></script>
-{% endblock extra_head %}
-
 {% macro page_banner() %}
 <div class="row align-items-center g-3">
   <div class="col-md-7">
@@ -86,14 +80,19 @@
         <aside class="col-md-3 order-1 order-md-2">
           <div class="pb-2 mb-3 border-bottom">
             <h2 class="h5 mb-2">Navigation</h2>
-            <div class="nav nav-pills flex-column page-navigation" role="tablist">
+            <div class="nav nav-pills flex-column page-navigation" role="tablist"
+                 data-base-url="{{ url_for('project_version', project_name=project.name, version=this_release.version) }}">
               {% for tab, icon, label in [
                 ('description', 'fa-align-left', 'Description'),
                 ('releases', 'fa-history', 'Releases'),
                 ('files', 'fa-download', 'Files'),
                 ('dependencies', 'fa-sitemap', 'Dependencies'),
               ] %}
-              <button class="nav-link d-flex align-items-center gap-2 text-start {{ tab }}" id="{{ tab }}-tab" type="button" data-purpose="page-select" role="tab" aria-controls="{{ tab }}-page">
+              {% set is_default = (tab == 'description') %}
+              <button class="nav-link d-flex align-items-center gap-2 text-start{% if is_default %} active{% endif %}"
+                      id="{{ tab }}-tab" type="button" data-bs-toggle="tab" data-bs-target="#{{ tab }}-page"
+                      data-tab="{{ tab }}" role="tab" aria-controls="{{ tab }}-page"
+                      aria-selected="{{ 'true' if is_default else 'false' }}">
                 <i class="fas {{ icon }} fa-fw"></i> {{ label }}
               </button>
               {% endfor %}
@@ -181,12 +180,12 @@
           {% endif %}
         </aside>
 
-        <div class="col-md-9 order-2 order-md-1">
-          <div id="description-page" class="project-description" role="tabpanel" aria-labelledby="description-tab" data-purpose="page-switch" data-source="description">
+        <div class="col-md-9 order-2 order-md-1 tab-content">
+          <div id="description-page" class="tab-pane active project-description" role="tabpanel" aria-labelledby="description-tab" data-source="description">
             {{ file_metadata.description|safe or 'Description not available' }}
           </div>
 
-          <div id="releases-page" role="tabpanel" aria-labelledby="releases-tab" data-purpose="page-switch" data-source="releases">
+          <div id="releases-page" class="tab-pane" role="tabpanel" aria-labelledby="releases-tab" data-source="releases">
             <h2 class="h4 border-bottom pb-2 mb-3">Release history</h2>
             {% for release_info in releases|reverse %}
               {% set is_current = (release_info.version == this_release.version) %}
@@ -226,7 +225,7 @@
             {% endfor %}
           </div>
 
-          <div id="files-page" role="tabpanel" aria-labelledby="files-tab" data-purpose="page-switch" data-source="files">
+          <div id="files-page" class="tab-pane" role="tabpanel" aria-labelledby="files-tab" data-source="files">
            {% if compatibility_matrix.matrix %}
             <h2 class="h4 border-bottom pb-2 mb-3">Wheel compatibility matrix</h2>
             <div class="table-responsive border rounded bg-white mb-4">
@@ -283,7 +282,7 @@
             </div>
           </div>
 
-          <div id="dependencies-page" role="tabpanel" aria-labelledby="dependencies-tab" data-purpose="page-switch">
+          <div id="dependencies-page" class="tab-pane" role="tabpanel" aria-labelledby="dependencies-tab">
               <h2 class="h4 border-bottom pb-2 mb-3">Dependencies</h2>
               {% if not file_metadata.requires_dist %}
                 <p class="text-muted">No dependencies declared for this release.</p>
@@ -394,36 +393,37 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const showPage = (pageClass) => {
-    $('button[data-purpose="page-select"]').removeClass('active').attr('aria-selected', 'false');
-    $('button[data-purpose="page-select"].' + pageClass).addClass('active').attr('aria-selected', 'true');
-    $('div[data-purpose="page-switch"]').addClass('d-none');
-    $('#' + pageClass + '-page').removeClass('d-none');
-  };
+  const tabList = document.querySelector('[role="tablist"][data-base-url]');
+  if (tabList) {
+    const baseUrl = tabList.dataset.baseUrl;
+    const tabButtons = [...tabList.querySelectorAll('[data-bs-toggle="tab"][data-tab]')];
 
-  $('button.releases').click(() => {
-    showPage('releases');
-    history.replaceState({}, 'Releases', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/releases');
-  });
-  $('button.description').click(() => {
-    showPage('description');
-    history.replaceState({}, 'Description', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/description');
-  });
-  $('button.files').click(() => {
-    showPage('files');
-    history.replaceState({}, 'Files', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/files');
-  });
-  $('button.dependencies').click(() => {
-    showPage('dependencies');
-    history.replaceState({}, 'Dependencies', '{{ url_for('project_version', project_name=project.name, version=this_release.version) }}/dependencies');
-  });
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('shown.bs.tab', () => {
+        history.replaceState({}, btn.textContent.trim(), `${baseUrl}/${btn.dataset.tab}`);
+      });
+    });
 
-  const lastPart = window.location.pathname.split('/').pop();
-  if (lastPart === 'files' || lastPart === 'releases' || lastPart === 'dependencies') {
-    showPage(lastPart);
-  } else {
-    showPage('description');
+    const lastPart = window.location.pathname.replace(/\/+$/, '').split('/').pop();
+    const initialTab = tabButtons.find((btn) => btn.dataset.tab === lastPart);
+    if (initialTab && !initialTab.classList.contains('active')) {
+      bootstrap.Tab.getOrCreateInstance(initialTab).show();
+    }
   }
+
+  const extraRequirements = [...document.querySelectorAll('[data-extra]')];
+  document.querySelectorAll('[data-extra-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const extra = btn.dataset.extraToggle;
+      const active = btn.classList.toggle('active');
+      btn.setAttribute('aria-pressed', String(active));
+      extraRequirements.forEach((el) => {
+        if (el.dataset.extra === extra) {
+          el.classList.toggle('d-none', !active);
+        }
+      });
+    });
+  });
 
   // Enable Bootstrap v5 tooltips.
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
