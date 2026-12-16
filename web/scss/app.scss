@@ -1,3 +1,22 @@
+// Bundled PyPI typography
+$bundled-fonts: (
+  ("Source Sans 3", "source-sans-3", 400, normal),
+  ("Source Sans 3", "source-sans-3", 400, italic),
+  ("Source Sans 3", "source-sans-3", 600, normal),
+  ("Source Code Pro", "source-code-pro", 400, normal),
+  ("Source Code Pro", "source-code-pro", 600, normal),
+);
+
+@each $family, $pkg, $weight, $style in $bundled-fonts {
+  @font-face {
+    font-family: $family;
+    font-style: $style;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("~@fontsource/#{$pkg}/files/#{$pkg}-latin-#{$weight}-#{$style}.woff2") format("woff2");
+  }
+}
+
 // Limit the width as seen on pypi.
 $container-max-widths: (
   sm: 540px,
@@ -6,5 +25,19 @@ $container-max-widths: (
   xl: 1000px,
   xxl: 1090px
 );
+
+// PyPI-aligned typography and neutral palette defaults
+$font-family-sans-serif: "Source Sans 3", system-ui, sans-serif;
+$font-family-monospace: "Source Code Pro", ui-monospace, monospace;
+$body-bg: #fdfdfd;
+$body-color: #464646;
+$border-color: #d3d3d3;
+$success: #148024;
+$warning: #c2410c;
+$danger: #dc2626;
+$link-decoration: none;
+$link-hover-decoration: underline;
+$font-weight-bold: 600;
+$headings-font-weight: 600;
 
 @import "~bootstrap/scss/bootstrap";

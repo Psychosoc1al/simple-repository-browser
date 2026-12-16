@@ -20,12 +20,13 @@ module.exports = {
   module: {
     rules: [
       {
+        // Inline fonts so static_files.py's per-file hashing doesn't break CSS url() references.
+        test: /\.woff2$/,
+        type: 'asset/inline',
+      },
+      {
         test: /\.(scss)$/,
         use: [
-          // {
-          //   // Adds CSS to the DOM by injecting a `<style>` tag
-          //   loader: 'style-loader'
-          // },
           {
             // Extracts CSS for each JS file that includes CSS
             loader: miniCssExtractPlugin.loader
@@ -58,7 +59,8 @@ module.exports = {
                 silenceDeprecations: [
                   "global-builtin",
                   "color-functions",
-                  "import"
+                  "import",
+                  "if-function"
                 ]
               }
             }
