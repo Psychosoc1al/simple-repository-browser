@@ -1,88 +1,73 @@
 {% extends "page.html" %}
 
-{% block page_banner %}
-{% endblock page_banner %}
-
-
-{% block banner_split %}
-{% endblock banner_split %}
-
-
 {% macro package_card(content) -%}
-<a href="{{ url_for('project', project_name=content.canonical_name) }}">
-    <div class="card" style="margin: 1em;">
-      <div class="card-body">
-         <img src="{{ static_file_url('/images/python-logo-only.svg') }}" style="padding: 0 1em 0 0.5em; vertical-align: top; width: 64px;" >
-         <div style="display: inline-block; width: calc(100% - 70px);">
-          {{ content.canonical_name }} &nbsp;&nbsp;&nbsp;{{ content.release_version or '' }}
-             <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">{{ content.release_date.strftime('%b %d, %Y') if content.release_date else '' }}</span>
-          <p style="text-decoration: none; font-size: smaller; color: gray; margin: 0.1em 0 0 0;">{{ content.summary or '' }}</p>
-         </div>
+<a class="card shadow-sm flex-row align-items-center gap-3 p-3 mb-3" href="{{ url_for('project', project_name=content.canonical_name) }}">
+  <img src="{{ static_file_url('/images/python-logo-only.svg') }}" alt="" width="38" height="38" class="flex-shrink-0">
+  <div class="flex-grow-1 overflow-hidden">
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+      <div class="d-flex flex-wrap align-items-baseline gap-2">
+        <span class="fs-5 fw-semibold text-base-color">{{ content.canonical_name }}</span>
+        {% if content.release_version %}
+        <span class="text-muted">{{ content.release_version }}</span>
+        {% endif %}
       </div>
+      {% if content.release_date %}
+      <span class="small text-muted text-nowrap">{{ content.release_date.strftime('%b %d, %Y') }}</span>
+      {% endif %}
     </div>
+    {% if content.summary %}
+    <p class="mb-0 mt-1 small text-secondary">{{ content.summary }}</p>
+    {% endif %}
+  </div>
 </a>
 {%- endmacro %}
 
-{% block page_content %}
-    {{ super() }}
-    <div class="container">
-      <div class="row">
-<!--        <div class="col-md-3"></div>-->
-          <div class="col-md-9 mx-auto">
+{% block main_content %}
+<h1 class="h5 border-bottom pb-2 mb-3">
+  {% block results_heading %}
+  {% if results_count == 0 %}
+    No results found.
+  {% else %}
+    Found {{ results_count }} results{% if n_pages > 1 %}. Page {{ page }} of {{ n_pages }}{% endif %}
+  {% endif %}
+  {% endblock results_heading %}
+</h1>
 
-            {% block results_heading %}
-            {% if results_count == 0 %}
-              No results found.
-            {% else %}
-              Found {{ results_count }} results{% if n_pages > 1%}. Page {{ page }} of {{ n_pages }}:{% endif %}
-            {% endif %}
-            {% endblock results_heading %}
-            {% if results_count > 0 %}
-              <br>
+{% if results_count > 0 %}
+  {% for result in results %}
+    {{ package_card(result) }}
+  {% endfor %}
+{% endif %}
 
-              {% for result in results %}
-                {{ package_card(result) }}
-              {% endfor %}
-            {% endif %}
-          </div>
-          {% if n_pages > 1 %}
-            <nav aria-label="...">
-              <ul class="pagination justify-content-center">
-                {% if page > 1 %}{# Note: page starts at 1. #}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ request.url.include_query_params(page=page-1) }}">
-                            Previous
-                        </a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled">
-                        <span class="page-link">
-                            Previous
-                        </span>
-                    </li>
-                {% endif %}
-                <li class="page-item active">
-                  <span class="page-link">
-                    Page {{ page }} of {{ n_pages }}
-                  </span>
-                </li>
-                {% if page < n_pages %}
-                    <li class="page-item">
-                      <a class="page-link" href="{{ request.url.include_query_params(page=page+1) }}">
-                          Next
-                      </a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled">
-                        <span class="page-link">
-                            Next
-                        </span>
-                    </li>
-                {% endif %}
-              </ul>
-            </nav>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-{% endblock page_content %}
+{% if n_pages > 1 %}
+  <nav aria-label="Search results pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page > 1 %}{# Note: page starts at 1. #}
+          <li class="page-item">
+              <a class="page-link" href="{{ request.url.include_query_params(page=page-1) }}">
+                  Previous
+              </a>
+          </li>
+      {% else %}
+          <li class="page-item disabled">
+              <span class="page-link">Previous</span>
+          </li>
+      {% endif %}
+      <li class="page-item active" aria-current="page">
+        <span class="page-link">Page {{ page }} of {{ n_pages }}</span>
+      </li>
+      {% if page < n_pages %}
+          <li class="page-item">
+            <a class="page-link" href="{{ request.url.include_query_params(page=page+1) }}">
+                Next
+            </a>
+          </li>
+      {% else %}
+          <li class="page-item disabled">
+              <span class="page-link">Next</span>
+          </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock main_content %}

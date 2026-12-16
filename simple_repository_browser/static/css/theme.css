@@ -120,3 +120,17 @@ a.card:focus-visible {
 .banner--quarantined {
   background: var(--bs-warning);
 }
+
+/* Pagination */
+.pagination {
+  --bs-pagination-color: var(--base-color);
+  --bs-pagination-hover-color: var(--srb-base-dark);
+  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-bg: var(--base-color);
+  --bs-pagination-active-border-color: var(--base-color);
+}
+
+.pagination .page-link {
+  min-width: 6rem;
+  text-align: center;
+}
