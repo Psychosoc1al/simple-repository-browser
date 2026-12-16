@@ -1,12 +1,17 @@
 {% extends "base.html" %}
+{% from "base.html" import search_form with context %}
 {# Like base, but with a search bar in the top nav -#}
 
 {% block navbar_left %}
-        <form action="{{ url_for('search') }}" type="GET">
-          <input type="text" name="query" value="{{ search_query if search_query is defined else '' }}" placeholder="Search projects" >
-        </form>
+        {{ search_form(value=search_query if search_query is defined else '') }}
 {% endblock %}
 
 {% block page_content %}
-<div style="padding-top:2em"></div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      {% block main_content %}{% endblock main_content %}
+    </div>
+  </div>
+</div>
 {% endblock page_content %}

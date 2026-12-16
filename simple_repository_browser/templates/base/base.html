@@ -1,13 +1,26 @@
+{% macro search_form(hero=false, value='') -%}
+<form class="w-100 srb-search{% if hero %} srb-search--hero mx-auto{% endif %}" action="{{ url_for('search') }}" method="get" role="search">
+  <div class="input-group{% if hero %} input-group-lg shadow{% endif %}">
+    <input class="form-control border-0" type="search" name="query" value="{{ value }}" placeholder="Search projects" aria-label="Search projects"{% if hero %} autofocus{% endif %}>
+    <button class="btn btn-search border-0 border-start {{ 'px-4' if hero else 'px-3' }}" type="submit" aria-label="Search">
+      <i class="fas fa-search fa-fw"></i>
+    </button>
+  </div>
+</form>
+{%- endmacro -%}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     {% block head %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Python Simple Repository Browser{% endblock title %}</title>
 
-    <link rel="stylesheet" href={{ static_file_url('/vendored/bootstrap.customized.js.css') }} >
-    <link rel="stylesheet" href={{ static_file_url('/css/theme.variables.css') }} >
-    <link rel="stylesheet" href={{ static_file_url('/css/theme.css') }} >
+    <link rel="stylesheet" href="{{ static_file_url('/vendored/bootstrap.customized.js.css') }}">
+    <link rel="stylesheet" href="{{ static_file_url('/css/theme.variables.css') }}">
+    <link rel="stylesheet" href="{{ static_file_url('/css/theme.css') }}">
     <link rel="icon" href="{{ static_file_url('/images/favicon.ico') }}" type="image/x-icon">
+    <script src="{{ static_file_url('/vendored/bootstrap.bundle.min.js') }}" defer></script>
 
     {% block extra_head %}
     {% endblock extra_head %}
@@ -15,13 +28,13 @@
 </head>
   <body class="d-flex flex-column min-vh-100">
   {% block body %}
-  <div class="top-nav">
+  <header class="top-nav base-color border-bottom border-dark border-opacity-25">
     <div class="container" id="site-header">
-      <nav class="navbar navbar-expand-lg navbar-light container" >
+      <nav class="navbar navbar-expand-lg navbar-dark">
 
-      <a class="navbar-brand" href="{{ url_for('index') }}">
+      <a class="navbar-brand py-0 me-4" href="{{ url_for('index') }}">
           {% block logo %}
-            <img src="{{ static_file_url('/images/logo-small.svg') }}" style="height: 80px;">
+            <img src="{{ static_file_url('/images/logo-small.svg') }}" alt="Simple Repository Browser">
           {% endblock logo %}
       </a>
 
@@ -31,12 +44,12 @@
       </button>
 
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <div class="navbar-nav flex-grow-1 me-lg-4 my-2 my-lg-0">
             {% block navbar_left %}
             {% endblock %}
-        </ul>
+        </div>
 
-        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
           {% block navbar_right %}
             <li class="nav-item">
                 <a class="nav-link" href="{{ url_for('projects') }}">Projects</a>
@@ -50,22 +63,21 @@
 
       </nav>
     </div>
-  </div>
+  </header>
 
-      <main role="main" style="min-height: 75vh">
+      <main class="flex-grow-1 d-flex flex-column">
           {% block page_content %}
 
           {% endblock page_content %}
       </main>
 
-      <footer class="text-muted mt-auto">
+      <footer class="base-color border-top border-dark border-opacity-25 py-4 mt-auto small">
       <div class="container text-center">
-        <p class="float-right">
+        <p class="mb-0 fw-medium">
             {% block browser_version %}
             simple-repository-browser v{{ browser_version }}
             {% endblock browser_version %}
         </p>
-        <p></p>
       </div>
       {% block extra_footer %}
           {# Fontawesome can be used in all templates. #}

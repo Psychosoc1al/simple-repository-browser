@@ -1,54 +1,52 @@
 {% extends "base.html" %}
+{% from "base.html" import search_form with context %}
 
 {% macro page_banner() -%}
-          <div class="container">
-            <div class="col-md-10 mx-auto text-center">
-              <h1 class="jumbotron-heading" style="padding: 50px 50px;">
+          <div class="text-center py-5 my-md-4">
+            <div class="row justify-content-center">
+              <h1 class="col-lg-9 mb-4 fw-semibold">
                   {% block index_heading %}
                   Find and explore Python projects with the Simple Repository Browser
                   {% endblock index_heading %}
               </h1>
             </div>
 
-            <form action="{{ url_for('search') }}" type="GET" >
+            {{ search_form(hero=true) }}
 
-                <div class="col-md-4 mx-auto">
-                  <div class="input-group ">
-                    <div class="form-outline"  style="width: 100%;">
-                      <input type="search" name="query" class="form-control" placeholder="Search projects" autofocus/>
-                    </div>
-                  </div>
-                </div>
-
-            </form>
-            <br><br>
+            <p class="mt-3 mb-0">
+              Or <a class="fw-semibold text-decoration-underline" href="{{ url_for('projects') }}">browse all projects</a>
+            </p>
           </div>
 {% endmacro %}
-
-{% macro banner_split() %}
-        <div class="col-md-8 mx-auto">
-          <div class="row">
-          </div>
-        </div>
-{% endmacro %}
-
 
 {% block page_content %}
-        <section class="jumbotron jumbo-banner" id="page-banner">
+        <section class="jumbo-banner" id="page-banner">
             <div class="container">
             {{ page_banner() }}
             </div>
         </section>
 
-        <section class="jumbotron jumbo-separator" id="banner-split">
+        <section class="flex-grow-1 d-flex align-items-center py-5">
             <div class="container">
-            {{ banner_split() }}
-            </div>
-        </section>
-
-        <section>
-            <div class="container">
-                <img src="{{ static_file_url('/images/logo-large.svg') }}" class="mx-auto d-block" style="max-height: 40vh;">
+              <div class="row justify-content-center">
+                <div class="col-lg-9">
+                  <div class="row align-items-center justify-content-center g-4 gx-md-5">
+                    <div class="col-auto">
+                      <img src="{{ static_file_url('/images/logo-large.svg') }}" alt="" height="300">
+                    </div>
+                    <div class="col-md">
+                      {% block index_description %}
+                      <p class="fw-semibold fs-4 mb-2">
+                        Simple Repository Browser lets you explore a Python package repository (PEP 503)
+                      </p>
+                      <p class="text-muted fs-5 mb-0">
+                        Search for packages, inspect release history, check wheel compatibility across platforms, and browse declared dependencies
+                      </p>
+                      {% endblock index_description %}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
         </section>
 {% endblock page_content %}
