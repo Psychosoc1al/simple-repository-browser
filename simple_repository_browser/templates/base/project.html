@@ -182,70 +182,50 @@
         </aside>
 
         <div class="col-md-9 order-2 order-md-1">
-          <div class="row">
-            <div id="description-page" data-purpose="page-switch" data-source="description">
-              {{ file_metadata.description|safe or 'Description not available' }}
-            </div>
+          <div id="description-page" class="project-description" role="tabpanel" aria-labelledby="description-tab" data-purpose="page-switch" data-source="description">
+            {{ file_metadata.description|safe or 'Description not available' }}
           </div>
-          <div id="releases-page" data-purpose="page-switch" data-source="releases">
-          {% for release_info in releases|reverse %}
-            {% if 'quarantined' not in release_info.labels %}
-            <a href="{{ url_for('project_version', project_name=project.name, version=release_info.version) }}">
-            {% endif %}
-                <div class="card m-1em">
-                  <div class="card-body">
-                    <span class="listing-icon">
-                      <i class="far fa-folder-open"></i>
-                    </span>
-                    {{ release_info.version }}
-                    {% if release_info.release_date %}
-                        <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                            {{ release_info.release_date.strftime('%b %d, %Y') }}
-                        </span>
-                    {% endif %}
-                    {% if 'quarantined' in release_info.labels %}
-                        <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                            <button class="btn btn-danger position-relative me-2 mb-1 btn-sm active" data-bs-toggle="tooltip" data-bs-placement="right" title="{{ release_info.labels["quarantined"] }}">
-                                Quarantined
-                            </button>
-                        </span>
-                    {% endif %}
-                    {% if 'yanked' in release_info.labels %}
-                        {# Note: We don't include partial yank in this condition intentionally. #}
-                        <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                            <button class="btn btn-danger position-relative me-2 mb-1 btn-sm active" data-bs-toggle="tooltip" data-bs-placement="right" title="{{ release_info.labels["yanked"] }}">
-                                Yanked
-                            </button>
-                        </span>
-                    {% endif %}
-                    {% if release_info.version == this_release.version %}
-                    <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                       <button class="btn base-color position-relative me-2 mb-1 btn-sm active">
-                           This release
-                       </button>
-                    </span>
-                    {% endif %}
-                    {% if release_info.version.is_prerelease %}
-                    <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                       <button class="btn btn-warning position-relative me-2 mb-1 btn-sm active">
-                           Pre-release
-                       </button>
-                    </span>
-                    {% endif %}
-                    {% if release_info.version.__class__.__name__ == 'InvalidVersion' %}
-                    <span style="float: right; text-decoration: none; font-size: smaller; color: gray;">
-                       <button class="btn btn-danger position-relative me-2 mb-1 btn-sm active" data-bs-toggle="tooltip" data-bs-placement="right" title="Version string does not conform to PEP 440">
-                           Invalid version
-                       </button>
-                    </span>
+
+          <div id="releases-page" role="tabpanel" aria-labelledby="releases-tab" data-purpose="page-switch" data-source="releases">
+            <h2 class="h4 border-bottom pb-2 mb-3">Release history</h2>
+            {% for release_info in releases|reverse %}
+              {% set is_current = (release_info.version == this_release.version) %}
+              {% set is_quarantined = ('quarantined' in release_info.labels) %}
+              {% if is_quarantined %}
+                {% set header = ('text-bg-warning', 'fa-exclamation-triangle', 'Quarantined', release_info.labels['quarantined']) %}
+              {% elif 'yanked' in release_info.labels %}
+                {# Note: We don't include partial yank in this condition intentionally. #}
+                {% set header = ('text-bg-danger', 'fa-ban', 'Yanked', release_info.labels['yanked']) %}
+              {% elif release_info.version.__class__.__name__ == 'InvalidVersion' %}
+                {% set header = ('text-bg-danger', 'fa-exclamation-circle', 'Invalid version', 'Version string does not conform to PEP 440') %}
+              {% elif release_info.version.is_prerelease %}
+                {% set header = ('text-bg-secondary', 'fa-flask', 'Pre-release', '') %}
+              {% else %}
+                {% set header = none %}
+              {% endif %}
+              {% set tag = 'div' if is_quarantined else 'a' %}
+              <{{ tag }} class="card shadow-sm overflow-hidden mb-2{% if is_current %} release-current{% endif %}"{% if not is_quarantined %} href="{{ url_for('project_version', project_name=project.name, version=release_info.version) }}"{% endif %}>
+                {% if header %}
+                {% set header_class, header_icon, header_label, header_tooltip = header %}
+                <div class="card-header py-1 px-3 small fw-semibold text-uppercase {{ header_class }}"{% if header_tooltip %} data-bs-toggle="tooltip" title="{{ header_tooltip }}"{% endif %}>
+                  <i class="fas {{ header_icon }} fa-fw"></i> {{ header_label }}
+                </div>
+                {% endif %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fs-5 fw-semibold text-base-color">{{ release_info.version }}</span>
+                    {% if is_current %}
+                    <span class="badge base-color">This release</span>
                     {% endif %}
                   </div>
+                  {% if release_info.release_date %}
+                  <span class="small text-muted text-nowrap">{{ release_info.release_date.strftime('%b %d, %Y') }}</span>
+                  {% endif %}
                 </div>
-            {% if 'quarantined' not in release_info.labels %}
-            </a>
-            {% endif %}
-          {% endfor %}
+              </{{ tag }}>
+            {% endfor %}
           </div>
+
           <div id="files-page" data-purpose="page-switch" data-source="files">
            {% if compatibility_matrix.matrix %}
             <h3>

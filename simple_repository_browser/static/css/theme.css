@@ -205,6 +205,66 @@ a.status-badge:hover {
   font-size: 0.9rem;
 }
 
+/* Project Description Prose (rendered Markdown/RST) */
+.project-description {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.project-description img {
+  max-width: 100%;
+  height: auto;
+}
+
+.project-description > :first-child,
+.project-description > :first-child > :first-child {
+  margin-top: 0;
+}
+
+.project-description pre {
+  font-size: 0.9rem;
+  background-color: var(--bs-light);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+}
+
+.project-description blockquote {
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--srb-base-border);
+  background-color: var(--bs-light);
+  color: var(--bs-secondary-color);
+}
+
+.project-description table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 0.95rem;
+}
+
+.project-description th,
+.project-description td {
+  border: 1px solid var(--bs-border-color);
+  padding: 0.45rem 0.7rem;
+}
+
+.project-description th {
+  background-color: var(--bs-light);
+  font-weight: 600;
+}
+
+/* Current Release Card Highlight */
+.release-current {
+  background-color: var(--srb-base-tint);
+  border-color: var(--srb-base-border);
+  border-left: 4px solid var(--base-color);
+}
+
 /* Pagination */
 .pagination {
   --bs-pagination-color: var(--base-color);
