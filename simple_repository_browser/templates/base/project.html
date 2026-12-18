@@ -13,6 +13,7 @@
     {% if file_metadata.summary %}
     <p class="mb-3" data-source="summary">{{ file_metadata.summary }}</p>
     {% endif %}
+    {# Display omits `==version` on the latest release for brevity, but the copy button (`project.js`) always pins it. #}
     {% set pip_display = 'pip install ' ~ project.name ~ ('' if 'latest-release' in this_release.labels else '==' ~ this_release.version) %}
     {% set pip_copy = 'python -m pip install ' ~ project.name ~ '==' ~ this_release.version %}
     <div class="pip-command" id="pip-command">
@@ -80,6 +81,7 @@
         <aside class="col-md-3 order-1 order-md-2">
           <div class="pb-2 mb-3 border-bottom">
             <h2 class="h5 mb-2">Navigation</h2>
+            {# `data-base-url` and `data-tab` are read by `static/js/project.js` to sync Bootstrap tabs with the URL path. #}
             <div class="nav nav-pills flex-column page-navigation" role="tablist"
                  data-base-url="{{ url_for('project_version', project_name=project.name, version=this_release.version) }}">
               {% for tab, icon, label in [
@@ -202,6 +204,7 @@
               {% else %}
                 {% set header = none %}
               {% endif %}
+              {# Render quarantined releases as non-clickable `<div>` cards instead of links. #}
               {% set tag = 'div' if is_quarantined else 'a' %}
               <{{ tag }} class="card shadow-sm overflow-hidden mb-2{% if is_current %} release-current{% endif %}"{% if not is_quarantined %} href="{{ url_for('project_version', project_name=project.name, version=release_info.version) }}"{% endif %}>
                 {% if header %}
@@ -305,7 +308,7 @@
                            Invalid requirement ("<code>{{ requirement.spec }}</code>")
                          </div>
                        {% else %}
-                         {# For now, take just the first extra. #}
+                         {# For now, take just the first extra. Optional deps start hidden (`d-none`) and are toggled via `data-extra` in `project.js`. #}
                          {% set extra=file_metadata.requires_dist.extra_for_requirement(requirement) %}
                          <a class="card shadow-sm flex-row {% if extra %}d-none{% endif %} align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 mb-2"
                             href="{{ url_for('project', project_name=requirement.name) }}"

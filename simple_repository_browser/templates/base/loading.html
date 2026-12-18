@@ -1,4 +1,6 @@
 {% extends "page.html" %}
+{# Streamed by controller.py while metadata is fetched; the reload is triggered
+   by a trailing <script> chunk on the open HTTP response, not client-side polling. -#}
 
 {% block main_content %}
 <div class="card shadow-sm p-4 flex-row align-items-center gap-3" role="status" aria-live="polite">

@@ -56,6 +56,7 @@ module.exports = {
             options: {
               // Options passed directly to Dart Sass
               sassOptions: {
+                // Silence Sass deprecation warnings emitted by Bootstrap 5's upstream SCSS.
                 silenceDeprecations: [
                   "global-builtin",
                   "color-functions",

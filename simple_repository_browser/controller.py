@@ -175,6 +175,9 @@ class Controller:
         if not t.done():
 
             async def iter_file():
+                # Stream the loading page first, then hold the HTTP response open with
+                # periodic HTML comments (to prevent proxy/browser timeouts) until the
+                # background fetch completes and a trailing <script> triggers a reload.
                 yield self.view.loading_page(request=request)
                 for _ in range(100):
                     await asyncio.wait([t], timeout=1)

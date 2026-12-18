@@ -1,5 +1,7 @@
 window.addEventListener('DOMContentLoaded', () => {
+  // Clipboard helper for the pip install banner button (`data-copy-text` in `project.html`).
   const copyText = (text) => {
+    // `navigator.clipboard` is only available in secure contexts (HTTPS / localhost).
     if (navigator.clipboard) return navigator.clipboard.writeText(text);
 
     // Fallback for local networks served over plain HTTP.
@@ -43,6 +45,8 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Sync Bootstrap tabs with `/project/<name>/<version>/<tab>` routes: all tab URLs serve
+  // the same `project.html`, so update the URL on tab switch and select the tab matching the URL on load.
   const tabList = document.querySelector('[role="tablist"][data-base-url]');
   if (tabList) {
     const baseUrl = tabList.dataset.baseUrl;
@@ -61,6 +65,8 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Toggle optional dependency cards (`data-extra`, rendered hidden with `d-none` in `project.html`)
+  // when their corresponding extra filter pill (`data-extra-toggle`) is clicked.
   const extraRequirements = [...document.querySelectorAll('[data-extra]')];
   document.querySelectorAll('[data-extra-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -75,6 +81,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Bootstrap 5 tooltips are opt-in for performance; initialize all `[data-bs-toggle="tooltip"]` elements.
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
     new bootstrap.Tooltip(el);
   });

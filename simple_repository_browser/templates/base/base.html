@@ -1,3 +1,5 @@
+{# Shared search bar macro imported by `index.html` (hero) and `page.html` (navbar)
+   using `with context` so FastAPI's `url_for()` stays available inside the macro. -#}
 {% macro search_form(hero=false, value='') -%}
 <form class="w-100 srb-search{% if hero %} srb-search--hero mx-auto{% endif %}" action="{{ url_for('search') }}" method="get" role="search">
   <div class="input-group{% if hero %} input-group-lg shadow{% endif %}">
@@ -16,9 +18,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Python Simple Repository Browser{% endblock title %}</title>
 
+    {# Stylesheet order matters: Bootstrap base -> user-overridable CSS variables -> theme rules using them. #}
     <link rel="stylesheet" href="{{ static_file_url('/vendored/bootstrap.customized.js.css') }}">
     <link rel="stylesheet" href="{{ static_file_url('/css/theme.variables.css') }}">
     <link rel="stylesheet" href="{{ static_file_url('/css/theme.css') }}">
+    {# Provide both ICO (fallback) and SVG (crisp scaling in modern browsers). #}
     <link rel="icon" href="{{ static_file_url('/images/favicon.ico') }}" sizes="48x48">
     <link rel="icon" href="{{ static_file_url('/images/favicon.svg') }}" type="image/svg+xml">
     <script src="{{ static_file_url('/vendored/bootstrap.bundle.min.js') }}" defer></script>
@@ -27,6 +31,7 @@
     {% endblock extra_head %}
     {% endblock head %}
 </head>
+  {# Full-height flex column keeps `<footer>` (with `mt-auto`) pinned to the viewport bottom on short pages. #}
   <body class="d-flex flex-column min-vh-100">
   {% block body %}
   <header class="top-nav base-color border-bottom border-dark border-opacity-25">

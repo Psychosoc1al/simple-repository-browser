@@ -1,4 +1,6 @@
-/* PyPI-inspired theme. Brand accents derive from `--base-color` and `--base-color2` */
+/* PyPI-inspired theme. Brand accents derive dynamically via `color-mix()` from `--base-color`
+   and `--base-color2` (defined in `theme.variables.css`), so deployments can rebrand by
+   overriding just those two variables without rebuilding Bootstrap. */
 :root {
   --srb-base-dark: color-mix(in srgb, var(--base-color) 80%, black);
   --srb-base-darker: color-mix(in srgb, var(--base-color) 70%, black);
@@ -16,6 +18,7 @@ a:hover {
   color: var(--srb-base-dark);
 }
 
+/* Override Bootstrap's `--bs-btn-*` CSS variables to re-theme button states without `!important`. */
 .btn-primary {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--base-color);
@@ -216,6 +219,8 @@ a.status-badge:hover {
   height: auto;
 }
 
+/* Strip top margin on the first child (and one nested wrapper, e.g. docutils `<div class="document">`)
+   so rendered Markdown/RST prose aligns flush with the sidebar heading. */
 .project-description > :first-child,
 .project-description > :first-child > :first-child {
   margin-top: 0;
@@ -237,6 +242,8 @@ a.status-badge:hover {
   color: var(--bs-secondary-color);
 }
 
+/* `display: block` + `width: max-content` lets wide README tables scroll horizontally
+   without overflowing the column, while narrow tables keep their natural width. */
 .project-description table {
   display: block;
   width: max-content;

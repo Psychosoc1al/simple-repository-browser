@@ -1,4 +1,6 @@
-// Bundled PyPI typography
+// Bundled PyPI typography. The `~` prefix resolves into `node_modules/` via Webpack,
+// which inlines these `.woff2` files into the compiled CSS (see `web/webpack.config.js`).
+// `font-display: swap` renders fallback text immediately instead of hiding it while loading.
 $bundled-fonts: (
   ("Source Sans 3", "source-sans-3", 400, normal),
   ("Source Sans 3", "source-sans-3", 400, italic),
@@ -17,7 +19,7 @@ $bundled-fonts: (
   }
 }
 
-// Limit the width as seen on pypi.
+// Limit the width as seen on PyPI.
 $container-max-widths: (
   sm: 540px,
   md: 720px,
@@ -26,7 +28,8 @@ $container-max-widths: (
   xxl: 1090px
 );
 
-// PyPI-aligned typography and neutral palette defaults
+// PyPI-aligned typography and neutral palette defaults.
+// Must be declared before importing Bootstrap so they override Bootstrap's `!default` variables.
 $font-family-sans-serif: "Source Sans 3", system-ui, sans-serif;
 $font-family-monospace: "Source Code Pro", ui-monospace, monospace;
 $body-bg: #fdfdfd;
